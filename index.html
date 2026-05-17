@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Dashboard Monitoring Kualitas Udara Jakarta</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <header class="main-header">
+    <div>
+      <h1>Dashboard Monitoring Kualitas Udara Jakarta</h1>
+      <p>Pemantauan PM2.5, suhu, kelembaban, status kualitas udara, dan prediksi AI</p>
+    </div>
+
+    <div class="header-info">
+      <span id="lastUpdate">Update: -</span>
+    </div>
+  </header>
+
+  <section class="cards">
+    <div class="card">
+      <h3>Rata-rata PM2.5</h3>
+      <p id="pm25">-</p>
+      <small>µg/m³</small>
+    </div>
+
+    <div class="card">
+      <h3>Status Udara</h3>
+      <p id="status">-</p>
+      <small>Kategori kualitas udara</small>
+    </div>
+
+    <div class="card">
+      <h3>Jumlah Lokasi</h3>
+      <p id="jumlah">-</p>
+      <small>Titik pemantauan</small>
+    </div>
+
+    <div class="card">
+      <h3>Suhu Jakarta</h3>
+      <p id="weatherTemp">-</p>
+      <small>Data cuaca terkini</small>
+    </div>
+
+    <div class="card">
+      <h3>Kelembaban</h3>
+      <p id="weatherHum">-</p>
+      <small>Relative humidity</small>
+    </div>
+  </section>
+
+  <section class="filter-section">
+    <div>
+      <label for="filterLokasi">Filter Lokasi:</label>
+      <select id="filterLokasi">
+        <option value="all">Semua Lokasi</option>
+      </select>
+    </div>
+
+    <div class="legend">
+      <span><i class="baik"></i> Baik</span>
+      <span><i class="sedang"></i> Sedang</span>
+      <span><i class="buruk"></i> Tidak Sehat / Berbahaya</span>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="chart-box">
+      <div class="section-title">
+        <h3>Perbandingan PM2.5 per Lokasi</h3>
+        <p>Menampilkan nilai PM2.5 pada setiap titik pemantauan</p>
+      </div>
+      <canvas id="barChart"></canvas>
+    </div>
+
+    <div class="chart-box">
+      <div class="section-title">
+        <h3>Tren PM2.5</h3>
+        <p>Tren PM2.5 selama 7 hari terakhir berdasarkan lokasi terpilih</p>
+      </div>
+      <canvas id="lineChart"></canvas>
+    </div>
+  </section>
+
+  <section class="map-section">
+    <div class="section-title">
+      <h3>Peta Sebaran Kualitas Udara Jakarta</h3>
+      <p>Marker berwarna menunjukkan kondisi udara di setiap lokasi</p>
+    </div>
+    <div id="map"></div>
+  </section>
+
+  <section class="table-section">
+    <div class="section-title">
+      <h3>Data Lokasi Pemantauan</h3>
+      <p>Daftar nilai PM2.5 berdasarkan lokasi</p>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>No</th>
+            <th>Lokasi</th>
+            <th>PM2.5</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="tableData">
+          <tr>
+            <td colspan="4">Memuat data...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="info-section">
+    <details class="info-card">
+      <summary>Apa itu PM2.5?</summary>
+      <p>
+        PM2.5 adalah partikel halus berukuran kurang dari 2,5 mikrometer.
+        Partikel ini sangat kecil sehingga dapat terhirup masuk ke paru-paru.
+        Sumber PM2.5 dapat berasal dari kendaraan, industri, pembakaran sampah,
+        debu jalanan, dan polusi udara lainnya.
+      </p>
+    </details>
+
+    <details class="info-card">
+      <summary>Cara Membaca Kualitas Udara</summary>
+      <ul>
+        <li><b>0 - 15</b> : Baik, aman untuk aktivitas luar ruangan.</li>
+        <li><b>16 - 35</b> : Sedang, orang sensitif perlu berhati-hati.</li>
+        <li><b>36 - 75</b> : Tidak Sehat, disarankan memakai masker.</li>
+        <li><b>76+</b> : Berbahaya, hindari aktivitas luar ruangan terlalu lama.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="ai-section">
+    <h3>AI Prediksi Kualitas Udara & Cuaca Jakarta</h3>
+    <p>
+      Fitur AI ini memperkirakan kondisi PM2.5 dan cuaca untuk keesokan hari
+      berdasarkan data kualitas udara dan cuaca saat ini.
+    </p>
+
+    <div class="ai-prediction-grid">
+      <div class="ai-card">
+        <h4>Prediksi PM2.5 Besok</h4>
+        <p id="predictedPM25">-</p>
+        <small id="predictedStatus">Status: -</small>
+      </div>
+
+      <div class="ai-card">
+        <h4>Prediksi Suhu Besok</h4>
+        <p id="predictedTemp">-</p>
+        <small>Berdasarkan suhu terkini</small>
+      </div>
+
+      <div class="ai-card">
+        <h4>Prediksi Kelembaban Besok</h4>
+        <p id="predictedHum">-</p>
+        <small>Berdasarkan kelembaban terkini</small>
+      </div>
+    </div>
+
+    <div class="ai-chart-box">
+      <h4>Grafik Prediksi AI untuk Besok</h4>
+      <canvas id="forecastChart"></canvas>
+    </div>
+
+    <div class="ai-buttons">
+      <button onclick="askAI('travel')">Apakah aman bepergian ke Jakarta?</button>
+      <button onclick="askAI('action')">Apa yang harus saya lakukan?</button>
+    </div>
+
+    <div class="ai-response">
+      <h4>Jawaban AI</h4>
+      <p id="aiAnswer">Silakan pilih pertanyaan untuk mendapatkan saran AI.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      Dashboard Monitoring Kualitas Udara Jakarta |
+      Sumber Data: OpenAQ API dan Open-Meteo API
+    </p>
+  </footer>
+
+  <script src="script.js"></script>
+
+</body>
+</html>
